@@ -26,15 +26,18 @@ function parseCSV(text){
 
 function csvToVolunteers(text,program){
   const rows=parseCSV(text.replace(/^\uFEFF/,""));
-  if(rows.length<2) return {list:[],headers:[]};
-  const headers=rows[0].map(h=>h.trim().toLowerCase());
+  if(rows.length<2) return {list:[],headers:rows[0]||[]};
+  let hi=rows.findIndex(r=>r.some(c=>{const t=c.trim().toLowerCase();return t.includes("email")||t.includes("first name")||t==="name"||t.includes("phone");}));
+  if(hi<0) hi=0;
+  const body=rows.slice(hi+1);
+  const headers=rows[hi].map(h=>h.trim().toLowerCase());
   const find=(...keys)=>headers.findIndex(h=>keys.some(k=>h.includes(k)));
   const iFirst=find("first name","firstname","first");
   const iLast=find("last name","lastname","surname");
   const iFull=headers.findIndex(h=>h==="name"||h==="full name"||h==="volunteer");
   const iPhone=find("phone","mobile","cell");
   const iEmail=find("email");
-  const list=rows.slice(1).map((r,i)=>{
+  const list=body.map((r,i)=>{
     const first=iFirst>=0?(r[iFirst]||"").trim():"";
     const last=iLast>=0?(r[iLast]||"").trim():"";
     const full=(first||last)?(first+" "+last).trim():(iFull>=0?(r[iFull]||"").trim():"");
