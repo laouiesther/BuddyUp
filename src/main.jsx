@@ -390,6 +390,7 @@ function VolunteerPlatform({volunteers,setVolunteers,pairings,children}) {
   const [loginErr,setLoginErr]=useState("");
   const [regName,setRegName]=useState("");
   const [regEmoji,setRegEmoji]=useState("🙋");
+  const [regContact,setRegContact]=useState("");
   const [selectedChild,setSelectedChild]=useState(null);
   const [checkedIn,setCheckedIn]=useState(false);
   const [showPhotoUpload,setShowPhotoUpload]=useState(false);
@@ -398,13 +399,31 @@ function VolunteerPlatform({volunteers,setVolunteers,pairings,children}) {
   const emojis=["🙋","👦","👧","🧑","👩","👨","🧒"];
 
   const handleLogin=()=>{
-    const f=volunteers.find(v=>v.name.toLowerCase()===loginName.toLowerCase());
+    const f=volunteers.find(v=>v.name.toLowerCase()===loginName.toLowerCase()&&(v.active||!v.importedFromVL));
     if(!f){setLoginErr("Name not found. Please register first.");return;}
     setCurrentVol(f);setCheckedIn(f.approved?true:f.checkedIn?"pending":false);setScreen("home");setLoginErr("");
   };
+  const claimImported=()=>{
+    const name=regName.trim().toLowerCase();
+    if(!name) return true;
+    const digits=x=>String(x||"").replace(/\D/g,"");
+    const c=regContact.trim().toLowerCase();
+    const cd=digits(c);
+    const matches=volunteers.filter(v=>v.importedFromVL&&!v.active&&v.name.toLowerCase()===name);
+    if(matches.length===0) return false;
+    const hit=matches.find(v=>(cd.length>=10&&digits(v.phone).slice(-10)===cd.slice(-10))||(c.includes("@")&&(v.email||"").toLowerCase()===c));
+    if(!hit){ alert("We found that name, but the phone or email does not match our records. Please check it or ask staff."); return true; }
+    const linked={...hit,active:true,emoji:regEmoji};
+    setVolunteers(prev=>prev.map(v=>v.id===hit.id?linked:v));
+    localStorage.setItem("buddyup_current_vol",hit.id);
+    setCurrentVol(linked);
+    setScreen(hit.matches&&hit.matches.length?"home":"survey");
+    return true;
+  };
   const handleRegister=()=>{
+    if(claimImported()) return;
     if(!regName.trim()) return;
-    const nv={id:"v"+Date.now(),name:regName.trim(),emoji:regEmoji,skills:[],online:false,checkedIn:false,approved:false,matches:[],photos:[]};
+    const nv={id:"v"+Date.now(),name:regName.trim(),active:true,phone:regContact.includes("@")?"":regContact.trim(),email:regContact.includes("@")?regContact.trim():"",emoji:regEmoji,skills:[],online:false,checkedIn:false,approved:false,matches:[],photos:[]};
     setVolunteers(prev=>[...prev,nv]);setCurrentVol(nv);setScreen("survey");
   };
   const handleSurveyComplete=(answers)=>{
@@ -473,6 +492,7 @@ function VolunteerPlatform({volunteers,setVolunteers,pairings,children}) {
         <div style={{fontFamily:"'Nunito',sans-serif",fontWeight:800,fontSize:11,color:"#1d4ed8",marginBottom:5}}>YOUR NAME</div>
         <input value={regName} onChange={e=>setRegName(e.target.value)} placeholder="Full name"
           style={{width:"100%",boxSizing:"border-box",padding:"11px 14px",borderRadius:10,border:"2px solid #e5e7eb",fontFamily:"'Nunito',sans-serif",fontSize:14,outline:"none",marginBottom:14}}/>
+        <div style={{fontFamily:"'Nunito',sans-serif",fontWeight:800,fontSize:11,color:"#1d4ed8",marginBottom:5}}>PHONE OR EMAIL (the one VolunteerLocal has)</div><input value={regContact} onChange={e=>setRegContact(e.target.value)} placeholder="e.g. 7861234567 or you@email.com" style={{width:"100%",boxSizing:"border-box",padding:"11px 14px",borderRadius:10,border:"2px solid #e5e7eb",fontFamily:"'Nunito',sans-serif",fontSize:14,outline:"none",marginBottom:14}}/>
         <div style={{fontFamily:"'Nunito',sans-serif",fontWeight:800,fontSize:11,color:"#1d4ed8",marginBottom:7}}>PICK YOUR AVATAR</div>
         <div style={{display:"flex",gap:7,flexWrap:"wrap",marginBottom:16}}>
           {emojis.map(e=><button key={e} onClick={()=>setRegEmoji(e)} style={{fontSize:22,background:regEmoji===e?"#dbeafe":"#f9fafb",border:regEmoji===e?"2px solid #2563eb":"2px solid #e5e7eb",borderRadius:10,padding:"5px 9px",cursor:"pointer"}}>{e}</button>)}

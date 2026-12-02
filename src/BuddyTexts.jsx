@@ -21,7 +21,7 @@ export default function BuddyTexts({ volunteers, pairings, children }) {
     })
     .filter((r) => r.kids.length > 0);
 
-  const ready = rows.filter((r) => r.v.phone);
+  const ready = rows.filter((r) => r.v.phone && (r.v.active || !r.v.importedFromVL));
   const missing = rows.filter((r) => !r.v.phone);
 
   const build = (r) =>

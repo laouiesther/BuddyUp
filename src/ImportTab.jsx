@@ -48,7 +48,7 @@ function csvToVolunteers(text,program){
       email:iEmail>=0?(r[iEmail]||"").trim():"",
       emoji:"🙋",skills:[],programs:[program],
       online:false,checkedIn:false,approved:false,matches:[],photos:[],
-      importedFromVL:true,
+      importedFromVL:true,active:false,
     };
   }).filter(v=>v.name);
   return {list,headers};
