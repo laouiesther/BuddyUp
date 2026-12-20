@@ -655,7 +655,6 @@ function StaffPlatform({volunteers,setVolunteers,pairings,setPairings,children,s
           <span style={{fontFamily:"'Nunito',sans-serif",fontSize:11,color:"#34d399",fontWeight:700}}>{onlineVols.length} Online</span>
         </div>
       </div>
-
       {notification&&<div style={{background:"#dbeafe",border:"2px solid #60a5fa",borderRadius:9,padding:"9px 14px",margin:"10px 14px 0",fontFamily:"'Nunito',sans-serif",fontWeight:700,color:"#1e3a8a",fontSize:12}}>{notification}</div>}
 
       <div style={{display:"grid",gridTemplateColumns:"repeat(4,1fr)",gap:7,padding:"14px 14px 0"}}>
