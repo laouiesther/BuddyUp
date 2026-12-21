@@ -2,6 +2,20 @@
 // Paste this at the TOP of your App.jsx file
 
 import { useState, useEffect, useRef } from "react";
+
+function usePersistentState(key,initial){
+  const [value,setValue]=useState(()=>{
+    try{
+      const saved=localStorage.getItem(key);
+      return saved?JSON.parse(saved):initial;
+    }catch(e){ return initial; }
+  });
+  useEffect(()=>{
+    try{ localStorage.setItem(key,JSON.stringify(value)); }catch(e){}
+  },[key,value]);
+  return [value,setValue];
+}
+
 import ChildImport from "./ChildImport.jsx";
 import BuddyTexts from "./BuddyTexts.jsx";
 import ImportTab from "./ImportTab.jsx";
@@ -857,9 +871,9 @@ function StaffPlatform({volunteers,setVolunteers,pairings,setPairings,children,s
 // ─── ROOT APP ──────────────────────────────────────────────────────
 export default function App() {
   const [view,setView]=useState("split");
-  const [volunteers,setVolunteers]=useState(SEED_VOLUNTEERS);
-  const [pairings,setPairings]=useState(INITIAL_PAIRINGS);
-  const [children,setChildren]=useState(INITIAL_CHILDREN);
+  const [volunteers,setVolunteers]=usePersistentState("buddyup_volunteers",[]);
+  const [pairings,setPairings]=usePersistentState("buddyup_pairings",[]);
+  const [children,setChildren]=usePersistentState("buddyup_children",INITIAL_CHILDREN);
   const [volPwOk,setVolPwOk]=useState(false);
   const [staffPwOk,setStaffPwOk]=useState(false);
   const [parentPwOk,setParentPwOk]=useState(false);
